@@ -1,7 +1,17 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visitbook · Field visits</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e8ebe6;color:#19352e;font:16px/1.45 Inter,system-ui,sans-serif}main{max-width:510px;min-height:100vh;margin:auto;background:#fafbf6;padding:24px;box-shadow:0 12px 70px #1a362b18}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header b{font-size:22px;letter-spacing:-1px}header b:before{content:'↗';background:#c9ec8c;padding:2px 8px;border-radius:10px;margin-right:8px}small,.sub{color:#526b60}nav{background:#e8eee5;padding:4px;border-radius:14px;margin:26px 0}button,input,textarea{font:inherit}button{cursor:pointer;border:none;border-radius:11px;padding:12px 16px;font-weight:650;color:#214436;background:#e7eee4}nav button{flex:1;background:transparent}nav button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #163c261a}h1{font-size:38px;letter-spacing:-2px;margin:4px 0 20px}h2{font-size:20px;margin:0 0 9px}section{border:1px solid #d6dfd3;border-radius:18px;padding:19px;margin:15px 0}section.hero{background:#204b40;color:white;border:0}.hero small{color:#c3dfd1}.hero button{background:#d6f59d;color:#193528;width:100%;margin-top:12px}label{display:block;font-weight:600;margin:12px 0}input,textarea{width:100%;border:1px solid #aebfb0;border-radius:8px;padding:10px;background:white;color:#19352e}input[type=time]{width:auto;margin-left:10px}p{margin:7px 0 14px}form button{background:#235441;color:white}article{padding:10px 0;border-top:1px solid #d6dfd3}i{font-style:normal;color:#587263;font-size:14px}footer{margin-top:20px;color:#627969;font-size:12px}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #539986}#notice{color:#3c6437}
-</style><main><header><b>Visitbook</b><small>Local demo</small></header><nav><button id="employee">Employee</button><button id="manager">Manager</button></nav><small id="date"></small><h1 id="title"></h1><div id="body"></div><p id="notice" role="status"></p><footer>Demo employee · Ravi Shah</footer></main>
+
+main{max-width:760px}section{overflow-wrap:anywhere}button:hover{filter:brightness(.96)}textarea{min-height:84px}
+@media(min-width:800px){
+body{background:#edf1e9}main{max-width:1180px;padding:36px 5%;box-shadow:none}
+header{border-bottom:1px solid #d6dfd3;padding-bottom:22px}
+nav{max-width:340px}h1{font-size:48px}
+#body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px 26px;align-items:start}
+#body section{margin:0;padding:26px}#body section:last-child{grid-column:2;grid-row:1 / span 2}
+article{padding:16px 0}article button{margin-top:8px}footer{border-top:1px solid #d6dfd3;padding-top:16px}
+}
+</style><main><header><b>Visitbook</b><small>Field visit demo</small></header><nav><button id="employee">Employee</button><button id="manager">Manager</button></nav><small id="date"></small><h1 id="title"></h1><div id="body"></div><p id="notice" role="status"></p><footer>Demo employee · Ravi Shah · Visits are saved in this browser.</footer></main>
 <script>
 const $=id=>document.getElementById(id), key='visitbook-local-v1';
 const today=()=>new Date().toLocaleDateString('sv-SE'), date=today();
