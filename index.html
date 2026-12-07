@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visitbook · Field visits</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8ebe6;color:#19352e;font:16px/1.45 Inter,system-ui,sans-serif}main{max-width:510px;min-height:100vh;margin:auto;background:#fafbf6;padding:24px;box-shadow:0 12px 70px #1a362b18}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header b{font-size:22px;letter-spacing:-1px}header b:before{content:'↗';background:#c9ec8c;padding:2px 8px;border-radius:10px;margin-right:8px}small,.sub{color:#526b60}nav{background:#e8eee5;padding:4px;border-radius:14px;margin:26px 0}button,input,textarea{font:inherit}button{cursor:pointer;border:none;border-radius:11px;padding:12px 16px;font-weight:650;color:#214436;background:#e7eee4}nav button{flex:1;background:transparent}nav button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #163c261a}h1{font-size:38px;letter-spacing:-2px;margin:4px 0 20px}h2{font-size:20px;margin:0 0 9px}section{border:1px solid #d6dfd3;border-radius:18px;padding:19px;margin:15px 0}section.hero{background:#204b40;color:white;border:0}.hero small{color:#c3dfd1}.hero button{background:#d6f59d;color:#193528;width:100%;margin-top:12px}label{display:block;font-weight:600;margin:12px 0}input,textarea{width:100%;border:1px solid #aebfb0;border-radius:8px;padding:10px;background:white;color:#19352e}input[type=time]{width:auto;margin-left:10px}p{margin:7px 0 14px}form button{background:#235441;color:white}article{padding:10px 0;border-top:1px solid #d6dfd3}i{font-style:normal;color:#587263;font-size:14px}footer{margin-top:20px;color:#627969;font-size:12px}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #539986}#notice{color:#3c6437}
+</style><main><header><b>Visitbook</b><small>Local demo</small></header><nav><button id="employee">Employee</button><button id="manager">Manager</button></nav><small id="date"></small><h1 id="title"></h1><div id="body"></div><p id="notice" role="status"></p><footer>Demo employee · Ravi Shah</footer></main>
+<script>
+const $=id=>document.getElementById(id), key='visitbook-local-v1';
+const today=()=>new Date().toLocaleDateString('sv-SE'), date=today();
+const blank={day:'',visits:[],next:'10:00',leave:'17:00'};
+let s=blank; try{s=JSON.parse(localStorage.getItem(key))||blank}catch{}
+let editIndex = -1;
+let role='employee',screen='',msg='';
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toTimeString().slice(0,5);
+const active=()=>s.visits.find(v=>!v.end);
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{msg='Changes are available for this session only.'}render()}
+function render(){
+const a=active(),emp=role==='employee',started=s.day===date;
+$('title').textContent=emp?'My workday':'Team visits';$('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});for(const r of ['manager','employee'])$(r).setAttribute('aria-pressed',r===role);
+let h='';
+if(screen==='edit'){
+const visit=s.visits[editIndex];
+h=`<section><h2>Edit visit</h2><p>${esc(visit.date)} · ${visit.end?'Completed':'In progress'}</p>
+<form id="editVisit"><label>Customer or site<input id="editSite" required maxlength="120" value="${esc(visit.site)}"></label>
+<label>Actual arrival time<input id="editStart" type="time" required value="${esc(visit.start)}"></label>
+<button>Save changes</button> <button type="button" data-go="back">Cancel</button></form></section>`;
+}else if(emp){
+if(!started&&!a)h='<section class="hero"><small>Today</small><h2>Ready to start?</h2><p>Add your customer when you reach the site.</p><button data-go="start">Start my day</button></section>';
+else if(screen==='form'){
+h='<section><h2>'+ (a?'Finish visit':'Record arrival')+'</h2><form id="visit">'+(a?'<p>'+esc(a.site)+'</p>':'<label>Customer or site<input id="site" required maxlength="120" placeholder="Enter customer name"></label><label>Task<input id="task" required maxlength="240" placeholder="What are you working on?"></label>')+'<label>Actual '+(a?'leaving':'arrival')+' time<input id="actual" type="time" required value="'+now()+'"></label>'+(a?'<label>Work progress<textarea id="progress" required maxlength="1000" placeholder="What did you complete?"></textarea></label>':'')+'<button>Save '+(a?'completed visit':'arrival')+'</button> <button type="button" data-go="back">Cancel</button></form></section>';
+}else if(screen==='prompt'){
+h='<section class="hero"><small>Reminder preview</small><h2>'+ (a?'Have you left '+esc(a.site)+'?':'Have you reached the customer site?')+'</h2><button data-go="form">Yes, select time</button><button data-go="later">Not yet · choose reminder</button></section>';
+}else{
+h='<section class="hero"><small>'+ (a?'Visit in progress':'Signed in')+'</small><h2>'+(a?esc(a.site):'Ready for a visit')+'</h2><p>'+(a?'Arrived '+a.start+' · '+esc(a.task):'Customer pending')+'</p><button data-go="form">'+(a?'I’ve left the site':'I’ve arrived')+'</button></section>';
+}
+if((started||a)&&(!screen||screen==='later'))h+='<section><h2>'+ (a?'Leaving reminder':'Arrival reminder')+'</h2><label>Remind me at<input aria-label="Reminder time" type="time" id="rem" value="'+(a?s.leave:s.next)+'"></label><button data-go="prompt">Try reminder now</button></section>';
+}else h='<section class="hero"><small>Employee status</small><h2>Ravi Shah</h2><p>'+ (a?'At '+esc(a.site)+' · arrived '+a.start:started?'Signed in · between visits':'Day not started')+'</p></section>';
+const vs=s.visits.filter(v=>!emp||v.date===date).slice().reverse();
+h+='<section><h2>'+(emp?'Today’s visits':'Visit report')+'</h2>'+(vs.length?vs.map(v=>'<article><b>'+esc(v.site)+'</b><br><i>'+esc(v.date)+' · '+v.start+' – '+(v.end||'In progress')+'</i><div>'+esc(v.task)+'</div>'+ (v.note?'<small>'+esc(v.note)+'</small>':'')+'<div><button data-index="'+s.visits.indexOf(v)+'">Edit visit</button></div></article>' ).join(''):'<p class="sub">Recorded visits will appear here.</p>')+'</section>';
+$('body').innerHTML=h;$('notice').textContent=msg;
+}
+document.onclick=e=>{
+if(e.target.dataset.index!==undefined){
+ editIndex=Number(e.target.dataset.index);
+ screen='edit';msg='';render();$('editSite').focus();return;
+}
+if(['manager','employee'].includes(e.target.id)){role=e.target.id;screen='';msg='';render();return}let action=e.target.dataset.go;if(!action)return;msg='';if(action==='start'){s.day=date;screen='';save()}else{screen=action==='back'?'':action;render();if(action==='later')$('rem').focus()}};
+document.onchange=e=>{if(e.target.id==='rem'&&e.target.value){s[active()?'leave':'next']=e.target.value;msg='Reminder time saved for this demo.';save()}};
+document.onsubmit=e=>{e.preventDefault();
+if(e.target.id==='editVisit'){
+ const visit=s.visits[editIndex], site=$('editSite').value.trim(), start=$('editStart').value;
+ if(!site){$('notice').textContent='Enter a customer or site name.';return}
+ if(visit.end && start>visit.end){$('notice').textContent='Arrival must be at or before the recorded leaving time.';return}
+ visit.site=site;visit.start=start;screen='';msg='Visit updated.';save();return;
+}
+const a=active(),t=$('actual').value;if(a){if(t<a.start){$('notice').textContent='Choose a leaving time after arrival for this same-day visit.';return}a.end=t;a.note=$('progress').value.trim()}else{s.visits.push({date,site:$('site').value.trim(),task:$('task').value.trim(),start:t,end:'',note:''})}screen='';msg=a?'Visit completed.':'Arrival recorded.';save()};
+render();
+</script></html>
